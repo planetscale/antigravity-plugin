@@ -1,7 +1,7 @@
 {
   "name": "planetscale",
   "displayName": "PlanetScale",
-  "description": "Connect Antigravity to PlanetScale's official hosted MCP server to work with your organizations, databases, branches, schema, and Insights, plus PlanetScale operating skills and Database Skills for MySQL, Postgres, Vitess, and Neki.",
+  "description": "PlanetScale's official MCP server and skills. Query and manage Postgres and Vitess databases, branches, schema, and Insights from Antigravity.",
   "version": "1.0.0",
   "logo": "assets/logo.svg",
   "author": {
