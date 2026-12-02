@@ -1,0 +1,18 @@
+{
+  "name": "planetscale",
+  "displayName": "PlanetScale",
+  "description": "Connect Antigravity to PlanetScale's official hosted MCP server to work with your organizations, databases, branches, schema, and Insights, plus PlanetScale operating skills and Database Skills for MySQL, Postgres, Vitess, and Neki.",
+  "version": "1.0.0",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "PlanetScale",
+    "url": "https://planetscale.com"
+  },
+  "homepage": "https://planetscale.com/docs/mcp-server",
+  "repository": "https://github.com/planetscale/antigravity-plugin",
+  "suggestedPrompts": [
+    "List my PlanetScale databases and show the schema of the main branch",
+    "Find the slowest queries on my database with PlanetScale Insights",
+    "Run a PlanetScale best-practices assessment for my database"
+  ]
+}
