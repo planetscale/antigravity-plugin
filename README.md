@@ -9,7 +9,7 @@ Plugin for installing the [PlanetScale MCP server](https://planetscale.com/docs/
 
 ## Prerequisites
 
-- Antigravity, either the desktop app or the `agy` CLI
+- The Antigravity CLI (`agy`). The steps below use it.
 - A PlanetScale account
 
 ## Install
@@ -26,7 +26,7 @@ Then sign in to PlanetScale:
 
 ### Already set up PlanetScale by hand?
 
-If your own `~/.gemini/config/mcp_config.json` already has a server named `planetscale`, remove that entry after installing the plugin. MCP server names are shared across your config and every plugin, so keeping both gives you two servers with the same name.
+Antigravity prefixes plugin servers with the plugin name, so the plugin's server (`planetscale_planetscale`) doesn't clash with a `planetscale` entry in your own `~/.gemini/config/mcp_config.json`. Once the plugin's server is signed in and working, you can remove your own entry so the agent doesn't see two copies of the same tools.
 
 ### Verify it loaded
 

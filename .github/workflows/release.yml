@@ -20,16 +20,19 @@ jobs:
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         if: ${{ steps.release.outputs.release_created }}
+        with:
+          ref: ${{ steps.release.outputs.sha }}
 
       - name: Create archive
         if: ${{ steps.release.outputs.release_created }}
         run: |
           tar -czvf planetscale-antigravity-plugin.tar.gz \
-            --dereference \
             plugin.json \
             mcp_config.json \
             skill-sources.json \
             LICENSE \
+            README.md \
+            CONTRIBUTING.md \
             skill-index/ \
             assets/ \
             skills/ \

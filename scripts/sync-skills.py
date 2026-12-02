@@ -155,6 +155,20 @@ def previous_sources(path: Path) -> dict[str, dict[str, str]]:
     return {item["repo"]: item for item in data.get("sources", [])}
 
 
+def reject_symlinks(path: Path) -> None:
+    """Stop if an upstream path is, or contains, a symlink.
+
+    A link could point outside the upstream checkout and copy a file from the
+    runner into the public weekly PR.
+    """
+    if path.is_symlink():
+        raise ValueError(f"upstream symlink not allowed: {path}")
+    if path.is_dir():
+        for child in path.rglob("*"):
+            if child.is_symlink():
+                raise ValueError(f"upstream symlink not allowed: {child}")
+
+
 def rewrite_name(path: Path, name: str) -> None:
     lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
     if not lines or lines[0].strip() != "---":
@@ -351,7 +365,7 @@ def render_index(
     for name, description in sorted(children):
         escaped_description = first_sentence(description).replace("|", "\\|")
         rows.append(
-            f"| `{name}` | `skills/{name}/SKILL.md` | "
+            f"| `{name}` | [`{name}/SKILL.md`](../{name}/SKILL.md) | "
             f"{escaped_description} |"
         )
     generated = "\n".join(rows)
@@ -492,16 +506,22 @@ def main() -> None:
         ) in resolved:
             for name, skill_dir, description, _ in skills:
                 child_destination = staged_destination / name
-                shutil.copytree(skill_dir, child_destination)
+                reject_symlinks(skill_dir)
+                shutil.copytree(skill_dir, child_destination, symlinks=True)
                 rewrite_name(child_destination / "SKILL.md", name)
                 index_children.setdefault(namespace, []).append((name, description))
 
             license_source = source / "LICENSE"
+            reject_symlinks(license_source)
+            if not license_source.is_file():
+                raise ValueError(
+                    f"{repo_name} has no LICENSE at its root; review the "
+                    "upstream license before vendoring its skills"
+                )
             license_destination = staged_third_party / repo_name
             shutil.rmtree(license_destination, ignore_errors=True)
-            if license_source.is_file():
-                license_destination.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(license_source, license_destination / "LICENSE")
+            license_destination.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(license_source, license_destination / "LICENSE")
 
             sha = git("-C", str(source), "rev-parse", "HEAD")
             provenance.append(

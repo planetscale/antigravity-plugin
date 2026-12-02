@@ -23,10 +23,10 @@ If you do not know which engine backs the database, determine it with the Planet
 <!-- BEGIN GENERATED INDEX -->
 | Skill | Path | Description |
 | --- | --- | --- |
-| `database-mysql` | `skills/database-mysql/SKILL.md` | Plan and review MySQL/InnoDB schema, indexing, query tuning, transactions, and operations. |
-| `database-neki` | `skills/database-neki/SKILL.md` | Guidance for Neki, PlanetScale's distributed (sharded) Postgres. |
-| `database-postgres` | `skills/database-postgres/SKILL.md` | PostgreSQL best practices, query optimization, connection troubleshooting, and performance improvement. |
-| `database-vitess` | `skills/database-vitess/SKILL.md` | Vitess best practices, query optimization, and connection troubleshooting for PlanetScale Vitess databases. |
+| `database-mysql` | [`database-mysql/SKILL.md`](../database-mysql/SKILL.md) | Plan and review MySQL/InnoDB schema, indexing, query tuning, transactions, and operations. |
+| `database-neki` | [`database-neki/SKILL.md`](../database-neki/SKILL.md) | Guidance for Neki, PlanetScale's distributed (sharded) Postgres. |
+| `database-postgres` | [`database-postgres/SKILL.md`](../database-postgres/SKILL.md) | PostgreSQL best practices, query optimization, connection troubleshooting, and performance improvement. |
+| `database-vitess` | [`database-vitess/SKILL.md`](../database-vitess/SKILL.md) | Vitess best practices, query optimization, and connection troubleshooting for PlanetScale Vitess databases. |
 <!-- END GENERATED INDEX -->
 
 ## Related
