@@ -26,7 +26,9 @@ Then sign in to PlanetScale:
 
 ### Already set up PlanetScale by hand?
 
-Antigravity prefixes plugin servers with the plugin name, so the plugin's server (`planetscale_planetscale`) doesn't clash with a `planetscale` entry in your own `~/.gemini/config/mcp_config.json`. Once the plugin's server is signed in and working, you can remove your own entry so the agent doesn't see two copies of the same tools.
+Antigravity prefixes plugin servers with the plugin name, so the plugin's server (`planetscale_ps`) doesn't clash with a `planetscale` entry in your own `~/.gemini/config/mcp_config.json`. Once the plugin's server is signed in and working, you can remove your own entry so the agent doesn't see two copies of the same tools.
+
+The plugin names its server `ps` rather than `planetscale` on purpose. Antigravity puts `mcp_<plugin>_<server>_` in front of every tool name, and Gemini caps tool names at 64 characters, so a longer server name pushes some PlanetScale tools over the limit and Antigravity silently drops them.
 
 ### Verify it loaded
 
