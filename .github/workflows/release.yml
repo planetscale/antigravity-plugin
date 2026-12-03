@@ -1,0 +1,45 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071 # v4
+        id: release
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: ${{ steps.release.outputs.release_created }}
+        with:
+          ref: ${{ steps.release.outputs.sha }}
+
+      - name: Create archive
+        if: ${{ steps.release.outputs.release_created }}
+        run: |
+          tar -czvf planetscale-antigravity-plugin.tar.gz \
+            plugin.json \
+            mcp_config.json \
+            skill-sources.json \
+            LICENSE \
+            README.md \
+            CONTRIBUTING.md \
+            skill-index/ \
+            assets/ \
+            skills/ \
+            third_party/
+
+      - name: Upload release asset
+        if: ${{ steps.release.outputs.release_created }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload ${{ steps.release.outputs.tag_name }} planetscale-antigravity-plugin.tar.gz

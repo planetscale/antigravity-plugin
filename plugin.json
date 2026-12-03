@@ -1,0 +1,28 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "planetscale",
+  "displayName": "PlanetScale",
+  "description": "PlanetScale's official MCP server and skills. Query and manage Postgres and Vitess databases, branches, schema, and Insights from Antigravity.",
+  "version": "1.0.0",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "PlanetScale",
+    "url": "https://planetscale.com"
+  },
+  "homepage": "https://planetscale.com/docs/mcp-server",
+  "repository": "https://github.com/planetscale/antigravity-plugin",
+  "license": "Apache-2.0",
+  "keywords": [
+    "planetscale",
+    "postgres",
+    "mysql",
+    "vitess",
+    "database",
+    "sql"
+  ],
+  "suggestedPrompts": [
+    "List my PlanetScale databases and show the schema of the main branch",
+    "Find the slowest queries on my database with PlanetScale Insights",
+    "Run a PlanetScale best-practices assessment for my database"
+  ]
+}
