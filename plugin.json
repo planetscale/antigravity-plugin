@@ -3,7 +3,7 @@
   "name": "planetscale",
   "displayName": "PlanetScale",
   "description": "PlanetScale's official MCP server and skills. Query and manage Postgres and Vitess databases, branches, schema, and Insights from Antigravity.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "logo": "assets/logo.svg",
   "author": {
     "name": "PlanetScale",

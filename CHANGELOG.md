@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1](https://github.com/planetscale/antigravity-plugin/compare/v1.0.0...v1.0.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **plugin:** load 9 more PlanetScale tools in Antigravity ([#3](https://github.com/planetscale/antigravity-plugin/issues/3)) ([93505fd](https://github.com/planetscale/antigravity-plugin/commit/93505fdcdd0d8756586aae0035b0531d732dd27d))
+
 ## 1.0.0 (2026-12-03)
 
 
