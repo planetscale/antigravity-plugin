@@ -28,7 +28,9 @@ Then sign in to PlanetScale:
 
 Antigravity prefixes plugin servers with the plugin name, so the plugin's server (`planetscale_ps`) doesn't clash with a `planetscale` entry in your own `~/.gemini/config/mcp_config.json`. Once the plugin's server is signed in and working, you can remove your own entry so the agent doesn't see two copies of the same tools.
 
-The plugin names its server `ps` rather than `planetscale` on purpose. Antigravity puts `mcp_<plugin>_<server>_` in front of every tool name, and Gemini caps tool names at 64 characters, so a longer server name pushes some PlanetScale tools over the limit and Antigravity silently drops them.
+The plugin names its server `ps` rather than `planetscale` on purpose. Antigravity puts `mcp_<plugin>_<server>_` in front of every tool name, and Gemini caps tool names at 64 characters, so a longer server name pushes more PlanetScale tools over the limit and Antigravity silently drops them.
+
+Even with the short name, three tools are still too long and don't load in Antigravity: `planetscale_list_dedicated_read_replica_change_requests`, `planetscale_get_organization_billing_payment_method`, and `planetscale_submit_insights_agent_run_feedback`. Every other PlanetScale tool loads. Antigravity logs each dropped tool as `encountered invalid tool ... violates ^[a-zA-Z0-9_-]{1,64}$`.
 
 ### Verify it loaded
 
