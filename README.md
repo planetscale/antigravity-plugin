@@ -53,17 +53,20 @@ Each set has an index skill at `skills/planetscale/SKILL.md` or `skills/database
 
 ### Local testing
 
+For a local preview, use the [shared builder](https://github.com/planetscale/skills/blob/main/.github/plugin-sync.md) in a disposable checkout.
+
 ```bash
 git clone https://github.com/planetscale/antigravity-plugin.git
 cd antigravity-plugin
-python3 scripts/sync-skills.py      # refresh vendored skills
 agy plugin validate . --strict      # must pass
 agy plugin install .                # install your working copy
 ```
 
-### Automated weekly updates
+### Weekly updates
 
-`.github/workflows/update-skills.yml` runs weekly and on demand. It syncs the upstream skills, checks the vendored layout, and opens a PR when anything changed.
+The [shared workflow](https://github.com/planetscale/skills/actions/workflows/sync-plugins.yml) checks both upstream repositories every Monday at 09:00 UTC. It opens or refreshes one PR containing the updated skills, MCP configuration, changelog and patch version when something changes. Make skill edits upstream.
+
+On merge, Release Please tags the change and the release workflow uploads the plugin archive.
 
 ## Contributing
 

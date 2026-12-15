@@ -4,7 +4,7 @@ Thanks for contributing to the PlanetScale Antigravity plugin.
 
 ## Skill changes
 
-Submit PlanetScale operating skill changes to [`planetscale/skills`](https://github.com/planetscale/skills) and database skill changes to [`planetscale/database-skills`](https://github.com/planetscale/database-skills). This repository only vendors them: run `python3 scripts/sync-skills.py` to pull the latest upstream skills, and don't edit files under `skills/` by hand.
+Submit PlanetScale operating skill changes to [`planetscale/skills`](https://github.com/planetscale/skills) and database skill changes to [`planetscale/database-skills`](https://github.com/planetscale/database-skills). The [shared builder](https://github.com/planetscale/skills/blob/main/.github/plugin-sync.md) generates the copies under `skills/`.
 
 ## Before opening a pull request
 
