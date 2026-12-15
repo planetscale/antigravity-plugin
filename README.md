@@ -53,22 +53,21 @@ Both track `main`. The sync script copies each upstream skill directly under `sk
 
 Each set has an index skill at `skills/planetscale/SKILL.md` or `skills/database/SKILL.md`, generated from templates in `skill-index/`. Edit the templates to update the indexes.
 
-### Local testing
+For guides that exceed Antigravity’s preload limit, the sync script keeps core instructions in `SKILL.md` and moves selected sections to linked files in the same directory. Run the sync script to regenerate both.
 
-To validate and install a local copy, run these commands.
+### Local testing
 
 ```bash
 git clone https://github.com/planetscale/antigravity-plugin.git
 cd antigravity-plugin
-agy plugin validate . --strict
-agy plugin install .
+python3 scripts/sync-skills.py      # refresh vendored skills
+agy plugin validate . --strict      # must pass
+agy plugin install .                # install your working copy
 ```
 
-### Weekly updates
+### Automated weekly updates
 
-Once enabled, the shared workflow in [planetscale/skills](https://github.com/planetscale/skills) checks both upstream repositories every Monday at 09:00 UTC. When the plugin changes, it opens or updates a release PR with the generated files, changelog and patch version.
-
-When that PR merges, Release Please tags the change and the release workflow uploads the plugin archive.
+`.github/workflows/update-skills.yml` runs weekly and on demand. It syncs the upstream skills, checks the vendored layout, and opens a PR when anything changed.
 
 ## Contributing
 
