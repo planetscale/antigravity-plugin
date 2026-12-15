@@ -7,6 +7,8 @@ description: Review a PlanetScale Vitess database for safe migrations, deploy re
 
 ## Purpose
 
+Before applying this skill, read `observability.md`, `replicas.md` in this directory. If any file is missing or unreadable, stop and report it. Apply only the instructions relevant to the current task.
+
 Recommend best practices for a PlanetScale Vitess database. Focus on production safety, deployability, observability, and agent-safe automation. Do not apply any changes.
 
 ## Primary safety features to evaluate
@@ -195,120 +197,7 @@ Do not cancel queries or terminate connections from the dashboard without
 explicit approval for the named branch/session; those actions can interrupt
 application work.
 
-### Query Insights
-
-Review Insights for:
-
-- Slow queries.
-- Queries reading too many rows.
-- Erroring queries.
-- If CLI access is available, gather the same read-only evidence with
-  `pscale insights queries`, `pscale insights errors`, and
-  `pscale insights anomalies`.
-- Individual query executions and fingerprint summaries from
-  `pscale insights queries samples/show/summary` when CLI access is the
-  available interface.
-- Queries with poor index usage.
-- Metric trends on query detail pages, using the Insights graph tab or
-  query-table sparklines for the metric under investigation: total time, rows
-  read or returned, bytes returned, and other available metrics.
-- For sharded databases, whether query patterns use relevant vindexes and how
-  vindex usage changes after index or routing changes.
-- Queries with high bytes received, bytes received per query, or max bytes
-  received per query, which can indicate clients sending unusually large
-  statements or parameter payloads.
-- Tablet time series and keyspace table-storage metrics from
-  `pscale metrics tablets` and `pscale metrics keyspace-tables`.
-- Unusual query volume.
-- Missing SQL comment tags.
-- Tag breakdowns when built-in metadata or SQLCommenter tags are present:
-  `tag:key:value` filtering in the dashboard, and the `insights/tags` and
-  `insights/tags/summaries` API endpoints for programmatic breakdowns.
-- CLI tag and sample inspection when automation is using `pscale`:
-  `pscale insights tags`, `pscale insights tags show`, `pscale insights
-  tags summaries`, and `pscale insights queries samples`. Treat samples as
-  sensitive evidence because they include full SQL, duration, and query
-  tags.
-- Deploy correlation data.
-
-Recommend enabling or improving application query tagging so Insights can attribute queries to app, route, controller, action, job, deployment SHA, and feature.
-
-If the customer exports PlanetScale Prometheus metrics, use
-`planetscale_pods_container_status_restarts_total` for container restart
-counts and `planetscale_pods_container_last_terminated_reason` for the last
-termination reason. Replace alerts or dashboards built on deprecated
-`planetscale_pods_container_restarts_total`; that counter can split series
-when reason or role labels change and does not expose the first restart as an
-increase.
-
-### Prometheus reparent and VTOrc metrics
-
-When Prometheus metrics are available, review primary-change and VTOrc recovery
-signals:
-
-- `planetscale_vitess_planned_reparents_total` counts planned primary
-  changes, such as maintenance or operator-requested reparents.
-- `planetscale_vitess_emergency_reparents_total` counts emergency reparents
-  where a replica was promoted to recover from a failed primary.
-- Both counters include successes and failures via
-  `planetscale_reparent_result`; `planetscale_component` identifies whether
-  `vtorc` or `vtctld` ran the reparent.
-- For VTOrc recovery counters, `planetscale_vtorc_recovery_type` contains
-  recovery names such as `RecoverDeadPrimary`, `ElectNewPrimary`, or
-  `FixReplica`; do not filter for older documented placeholder values like
-  `planned` or `unplanned`.
-- On Vitess 23 and later, `planetscale_vtorc_failed_recoveries_total` and
-  `planetscale_vtorc_successful_recoveries_total` include
-  `planetscale_keyspace` and `planetscale_shard` labels.
-- Use `planetscale_vtorc_detected_problems` with the recovery counters to see
-  which problems VTOrc detected and what recovery action followed.
-
-Recommend alerts and runbook checks that distinguish planned maintenance from
-emergency primary promotion, correlate failures to keyspace/shard when labels
-are present, and avoid stale Prometheus queries that filter
-`planetscale_vtorc_recovery_type` as `planned` or `unplanned`.
-
-### Anomalies
-
-Review active and recent anomalies.
-
-Recommend:
-
-- Subscribe `branch.anomaly` webhooks to the team’s alerting or automation system.
-- Route anomaly payloads to a triage workflow that opens an issue or agent task.
-- Correlate anomalies with deploy requests, application deploys, and query tags.
-- Do not automatically apply schema or code changes from anomaly events; generate a proposal or PR only.
-
-### Schema recommendations
-
-Review open schema recommendations.
-
-For each recommendation, capture:
-
-- Source, including whether it came from MCP/API, dashboard, webhook, or
-  `pscale insights recommendations`.
-- Type: add index, remove redundant index, primary key exhaustion, unused table, legacy charset/collation, or other.
-- Affected table and keyspace.
-- Supporting query telemetry.
-- DDL.
-- Expected benefit.
-- Risk.
-- Test plan.
-
-Recommend implementation path:
-
-- Convert the recommendation into an application migration or PlanetScale branch schema change.
-- Open a deploy request.
-- Review generated DDL and shard impact.
-- Benchmark or validate on a branch.
-- Deploy with safe migrations.
-- Monitor Insights and anomaly state after deployment.
-- Dismiss a recommendation with `pscale insights recommendations dismiss`
-  only when it is stale, intentionally not applicable, or superseded by a
-  tracked change. Include the reason and require the same approval as any
-  other state-changing recommendation workflow action.
-
-Do not apply recommendations directly.
+Read [Query Insights, Prometheus reparent and VTOrc metrics, Anomalies, Schema recommendations](observability.md).
 
 ### Backups and restore
 
@@ -402,94 +291,7 @@ may inventory keyspaces and propose cleanup, but must not delete keyspaces
 without the production-data approval path in
 `../change-gates-and-approval-contract/SKILL.md`.
 
-### Read-only regions and cluster shape
-
-Check:
-
-- Primary region and production branch size.
-- Read-only regions configured for each keyspace, including region slug,
-  cluster size, and replica count from
-  `pscale keyspace read-only-regions <database> <branch> <keyspace>`.
-- Whether application read traffic, analytics, agents, or regional workloads are
-  expected to use read-only regions.
-- Whether read-heavy, reporting, analytics, or regional workloads have an
-  explicit replica strategy.
-- Whether any runbooks or automation use region-scoped passwords when they need
-  a fixed read-only region rather than nearest-replica routing.
-- Whether dumps or diagnostics that intentionally target a specific read-only
-  region use `--read-only-region <region>` instead of primary reads.
-
-Recommend:
-
-- Document the intended read topology before changing it.
-- Prefer replicas or read-only regions for non-critical read traffic and agent
-  diagnostics when the task does not require primary-read semantics.
-- Use a region slug, display name, or ID consistently in automation, and record
-  the chosen identifier in runbooks.
-- Do not combine `--read-only-region` with `--replica`; for dumps, do not
-  combine it with `--rdonly`.
-- Treat creating region-scoped passwords and changing read-only-region cluster
-  size or replica count as approval-required operational changes.
-
-Read-only region cluster size and replica count changes are behavior-changing
-capacity changes requiring approval; do not apply them automatically.
-
-### Read-only (`rdonly`) replicas
-
-Vitess production branches can add read-only replicas per keyspace in the
-primary region. They serve only connections that target `@rdonly` (database
-name `<keyspace>@rdonly` or `USE @rdonly`), are never promoted, do not
-acknowledge commits, and reject writes.
-
-Check:
-
-- Read-only replica count per keyspace (applies per shard) and whether
-  analytics, reporting, ETL, dump, or long-running agent diagnostic workloads
-  should run on `@rdonly` instead of the replicas serving the application.
-- Whether `@rdonly` clients use a **Primary**-type password with the
-  **Read-only** (`reader`) role; a Replica password routes to normal replicas.
-- Whether `@rdonly` clients retry `no healthy tablet available` errors and
-  whether one read-only replica per shard is acceptable during restarts,
-  resizes, and maintenance; queries never fall back to replicas or the primary.
-- Whether jobs that need fresh data check `SELECT max_repl_lag();`.
-
-Recommend:
-
-- Use `@rdonly` for heavy read workloads and `pscale database dump --rdonly`
-  for logical dumps that should avoid application replicas.
-- Use two or more read-only replicas per shard when `@rdonly` failures are not
-  acceptable.
-- Do not count read-only replicas toward availability or write durability.
-- Remember they cannot coexist with read-only regions, are not available on
-  external keyspaces, block production-branch demotion until set to `0`, and
-  are not copied to new branches or backup restores.
-
-Changing read-only replica count (`pscale keyspace resize ... --rdonly-replicas
-<n>` or API `rdonly_replicas`) is a billed topology change that blocks schema
-deploys and other cluster changes on the keyspace while in progress; it
-requires approval.
-
-### VTGate capacity and configuration
-
-Review VTGate configuration on production branches:
-
-- Current VTGate size, count, autoscaling, max count, and target CPU
-  utilization, using `pscale branch vtgate show <database> <branch>`.
-- Latest resize request state from
-  `pscale branch vtgate resize status <database> <branch>` when a resize may be
-  queued or in progress.
-- Whether recent anomalies, connection pressure, or query volume suggest VTGate
-  capacity review before database-size or schema recommendations.
-
-If Terraform is the customer's source of truth, recommend managing those
-settings on `planetscale_vitess_branch` so VTGate changes are reviewed and
-applied consistently.
-
-Recommend resizing VTGates only as an explicit proposed change with expected
-effect, risk, rollback/cancel plan, and post-change monitoring. Treat VTGate
-resizes or autoscaling changes as behavior-changing capacity work that requires
-approval. Queueing, canceling, or altering a VTGate resize is not a read-only
-assessment action.
+Read [Read-only regions and cluster shape, Read-only (`rdonly`) replicas, VTGate capacity and configuration](replicas.md).
 
 ### VTTablet and MySQL settings
 

@@ -275,6 +275,109 @@ def rewrite_references(
     return rewritten, rewritten_upstream_urls, unresolved_upstream_urls
 
 
+ANTIGRAVITY_REFERENCES = {
+    "best-practices-matrix": {
+        "vitess": ["Vitess-specific recommendations"],
+        "neki": ["Neki-specific recommendations"],
+        "postgres": ["Postgres-specific recommendations"],
+    },
+    "mcp-agent-operating-model": {
+        "scheduled-loops": [
+            "Tier 1 — propose through the review workflow (no authorization needed)",
+            "Tier 2 — execute the review-gate action (standing authorization required)",
+        ],
+    },
+    "postgres-safety-review": {
+        "insights": ["Query Insights and pginsights"],
+        "connections": ["Connections, pooling, and network safety", "Dedicated read replicas"],
+        "configuration": ["Cluster parameters", "Extensions"],
+    },
+    "pscale-cli-automation": {
+        "postgres": ["Postgres branch operations", "Neki configuration-profile commands"],
+        "vitess": ["Vitess operational CLI surfaces"],
+    },
+    "readonly-inventory": {
+        "interfaces": ["Verified interface notes (recheck against the docs when a command fails):"],
+        "engine-checks": [
+            "Postgres Traffic Control", "Postgres safety", "Parameters and infrastructure as code",
+            "Neki topology and sizing", "Neki query planning", "Neki safety", "Vitess safety",
+        ],
+    },
+    "vitess-safety-review": {
+        "observability": [
+            "Query Insights", "Prometheus reparent and VTOrc metrics", "Anomalies", "Schema recommendations",
+        ],
+        "replicas": [
+            "Read-only regions and cluster shape", "Read-only (`rdonly`) replicas",
+            "VTGate capacity and configuration",
+        ],
+    },
+}
+
+
+def antigravity_headings(body):
+    heading = re.compile(r"^(#{1,3} |(?=Verified interface notes \())(.+)$", re.M)
+    fence = ""
+    for line in re.finditer(r"^.+$", body, re.M):
+        marker = re.fullmatch(r" {0,3}(`{3,}|~{3,})(.*)", line[0])
+        if fence:
+            if marker and marker[1].startswith(fence) and not marker[2].strip():
+                fence = ""
+        elif marker:
+            fence = marker[1]
+        elif match := heading.match(body, line.start()):
+            yield match
+    if fence:
+        raise ValueError("Unclosed code fence in Antigravity skill")
+
+
+def antigravity_guide(path):
+    text = path.read_text()
+    header, body = text.split("\n---\n", 1)
+    if len(body.encode()) <= 24000 and len(text.splitlines()) <= 800:
+        return
+    groups = ANTIGRAVITY_REFERENCES.get(path.parent.name)
+    if not groups:
+        raise ValueError(f"Review oversized Antigravity skill: {path}")
+
+    for name, titles in groups.items():
+        headings = list(antigravity_headings(body))
+        matches = [i for i, h in enumerate(headings) if h[2] in titles]
+        if [headings[i][2] for i in matches] != titles:
+            raise ValueError(f"Review changed Antigravity sections in {path}: {name}")
+        first = headings[matches[0]]
+        level = len(first[1]) or 3
+        peers = [h for h in headings[matches[0]:] if len(h[1]) <= level]
+        if [h[2] for h in peers[:len(titles)]] != titles:
+            raise ValueError(f"Noncontiguous Antigravity sections in {path}: {name}")
+        end = peers[len(titles)].start() if len(peers) > len(titles) else len(body)
+        section = body[first.start():end]
+        if len(section.encode()) > 46080 or len(section.splitlines()) > 800:
+            raise ValueError(f"Antigravity reference exceeds one read in {path}: {name}")
+        reference = path.with_name(f"{name}.md")
+        with reference.open("x") as f:
+            f.write(section.rstrip("\n") + "\n")
+        label = ", ".join(titles) if first[1] else "Verified interface notes"
+        link = f"Read [{label}]({reference.name}).\n\n"
+        body = body[:first.start()] + link + body[end:]
+
+    files = ", ".join(f"`{name}.md`" for name in groups)
+    instruction = (
+        f"Before applying this skill, read {files} in this directory. "
+        "If any file is missing or unreadable, stop and report it. "
+        "Apply only the instructions relevant to the current task."
+    )
+    purposes = [h.end() for h in antigravity_headings(body) if h[0] == "## Purpose"]
+    if len(purposes) != 1:
+        raise ValueError(f"Expected one Purpose section in {path}")
+    start = purposes[0]
+    body = body[:start] + "\n\n" + instruction + body[start:]
+    text = header + "\n---\n" + body
+    if len(body.encode()) > 24000 or len(text.splitlines()) > 800:
+        raise ValueError(f"Review Antigravity skill layout and size: {path}")
+    path.write_text(text)
+
+
 def validate_references(root: Path) -> tuple[int, list[tuple[Path, str, Path]]]:
     reference_count = 0
     dangling: list[tuple[Path, str, Path]] = []
@@ -564,6 +667,8 @@ def main() -> None:
                 unresolved_upstream_urls += path_unresolved_urls
         for namespace, children in index_children.items():
             render_index(root, staged_root, namespace, children)
+        for skill in sorted(staged_destination.glob("*/SKILL.md")):
+            antigravity_guide(skill)
         reference_count, dangling = validate_references(staged_destination)
         if dangling:
             details = "; ".join(

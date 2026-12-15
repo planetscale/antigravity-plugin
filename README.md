@@ -1,34 +1,18 @@
-# PlanetScale Antigravity Plugin
+# PlanetScale for Google Antigravity
 
-Plugin for installing the [PlanetScale MCP server](https://planetscale.com/docs/mcp-server), [PlanetScale Skills](https://github.com/planetscale/skills), and [Database Skills](https://db-skills.com/) into [Google Antigravity](https://antigravity.google).
-
-## What it adds
-
-- **MCP server:** `planetscale`, PlanetScale's hosted MCP server at `https://mcp.pscale.dev/mcp/planetscale`. It reads your organizations, databases, branches, schema, and Insights, and can run queries you approve.
-- **Skills:** 21 skills. Fifteen PlanetScale operating skills (for example `safe-orchestrator`, `readonly-inventory`, `query-insights-and-tags`), four Database Skills (`database-mysql`, `database-postgres`, `database-vitess`, `database-neki`), and an index skill for each set (`planetscale`, `database`).
-
-## Prerequisites
-
-- The Antigravity CLI (`agy`). The steps below use it.
-- A PlanetScale account
+Use [PlanetScale’s hosted MCP server](https://planetscale.com/docs/mcp-server) and database skills in [Google Antigravity](https://antigravity.google). Ask about slow queries, review a schema change, or inspect a database branch.
 
 ## Install
+
+You’ll need the Antigravity CLI (`agy`) and a PlanetScale account.
 
 ```bash
 agy plugin install https://github.com/planetscale/antigravity-plugin
 ```
 
-Then sign in to PlanetScale:
-
-1. Start `agy` and run `/plugin`.
-2. Expand **planetscale** under **Installed** and choose **Sign in**.
-3. In the browser, approve access on PlanetScale's consent screen. You can choose no access, read-only, or full access for each organization or database.
-
-### Already set up PlanetScale by hand?
-
-Antigravity prefixes plugin servers with the plugin name, so the plugin's server (`planetscale_ps`) doesn't clash with a `planetscale` entry in your own `~/.gemini/config/mcp_config.json`. Once the plugin's server is signed in and working, you can remove your own entry so the agent doesn't see two copies of the same tools.
-
-The plugin names its server `ps` rather than `planetscale` on purpose. Antigravity puts `mcp_<plugin>_<server>_` in front of every tool name, and Gemini caps tool names at 64 characters, so a longer server name pushes some PlanetScale tools over the limit and Antigravity silently drops them.
+1. Start `agy` and enter `/plugin`.
+2. Under **Installed**, expand **planetscale** and choose **Sign in**.
+3. Sign in to PlanetScale in your browser and choose which organizations and databases to share. Start with read-only access.
 
 ### Verify it loaded
 
@@ -36,11 +20,29 @@ The plugin names its server `ps` rather than `planetscale` on purpose. Antigravi
 agy plugin list
 ```
 
-`planetscale` should show **21 skills, 1 MCP server**. In a session, ask "List my PlanetScale organizations" to check the MCP connection.
+Look for an enabled `planetscale` plugin with skills and one MCP server. Then try this prompt in Antigravity.
+
+> List my PlanetScale organizations.
+
+For more setup details, see the [Antigravity installation guide](https://planetscale.com/docs/mcp-server#antigravity).
+
+## What it adds
+
+- **MCP server** — The plugin connects to `https://mcp.pscale.dev/mcp/planetscale`. Antigravity combines the plugin name (`planetscale`) and server key (`ps`) into `planetscale_ps`.
+- **[PlanetScale skills](skills/planetscale/SKILL.md)** — Inspect databases, investigate slow queries with Insights, and run a best-practices assessment.
+- **[Database skills](skills/database/SKILL.md)** — Get engine-specific guidance for MySQL, Postgres, Vitess, and Neki.
+
+The skill count in `agy plugin list` includes both indexes and all the guides in [this version’s source list](skill-sources.json).
+
+### Already set up PlanetScale by hand?
+
+If you see duplicate tools, verify that the plugin works first. Then remove only the old PlanetScale entry from `~/.gemini/config/mcp_config.json`.
+
+The short `ps` key keeps the `mcp_<plugin>_<server>_` prefix compact so tool names fit within Gemini’s 64-character limit.
 
 ## Skills source and sync
 
-This plugin vendors skills from two upstream repositories:
+The plugin bundles skills from two upstream repositories.
 
 | Upstream | Vendored path | What it provides |
 | --- | --- | --- |
@@ -49,7 +51,9 @@ This plugin vendors skills from two upstream repositories:
 
 Both track `main`. The sync script copies each upstream skill directly under `skills/`, using the frontmatter `name` as the directory name. Antigravity requires each skill's folder name to match its `name`. Operating skills drop the `planetscale-` prefix, and engine skills get a `database-` prefix. Source commit SHAs are recorded in `skill-sources.json`.
 
-Each set has an index skill at `skills/planetscale/SKILL.md` or `skills/database/SKILL.md`, generated from templates in `skill-index/`. Edit the templates, not the rendered indexes.
+Each set has an index skill at `skills/planetscale/SKILL.md` or `skills/database/SKILL.md`, generated from templates in `skill-index/`. Edit the templates to update the indexes.
+
+For guides that exceed Antigravity’s preload limit, the sync script keeps core instructions in `SKILL.md` and moves selected sections to linked files in the same directory. Run the sync script to regenerate both.
 
 ### Local testing
 
