@@ -644,7 +644,7 @@ def main() -> None:
             )
 
         for path in staged_destination.rglob("*"):
-            if path.is_file() and path.name.upper().split(".")[0] == "LICENSE":
+            if path.is_file() and re.match(r"(?:LICEN[CS]E|COPYING)(?:[._-]|$)", path.name, re.I):
                 raise ValueError(f"Review nested license before vendoring: {path}")
 
         rewritten_references = 0
