@@ -201,8 +201,26 @@
    limitations under the License.
 
 ---
-Files: skills/*
-Excludes: skills/planetscale/* skills/database/*
+Files: skills/autonomous-execution-mode/*
+       skills/best-practices-matrix/*
+       skills/change-gates-and-approval-contract/*
+       skills/codebase-sqlcommenter-instrumentation/*
+       skills/customer-report-template/*
+       skills/database-mysql/*
+       skills/database-neki/*
+       skills/database-postgres/*
+       skills/database-vitess/*
+       skills/mcp-agent-operating-model/*
+       skills/neki-safety-review/*
+       skills/postgres-safety-review/*
+       skills/pscale-cli-automation/*
+       skills/query-insights-and-tags/*
+       skills/readonly-inventory/*
+       skills/safe-orchestrator/*
+       skills/schema-recommendations-agent-loop/*
+       skills/traffic-control-recommendations/*
+       skills/vitess-safety-review/*
+       skills/webhook-automation-recommendations/*
 
 MIT License
 

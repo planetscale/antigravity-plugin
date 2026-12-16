@@ -332,9 +332,9 @@ def antigravity_headings(body):
 
 
 def antigravity_guide(path):
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     header, body = text.split("\n---\n", 1)
-    if len(body.encode()) <= 24000 and len(text.splitlines()) <= 800:
+    if len(text.encode()) < 24000 and len(text.splitlines()) <= 800:
         return
     groups = ANTIGRAVITY_REFERENCES.get(path.parent.name)
     if not groups:
@@ -357,7 +357,7 @@ def antigravity_guide(path):
         reference = path.parent / "references" / f"{name}.md"
         reference.parent.mkdir(exist_ok=True)
         section = REFERENCE.sub(lambda match: "../" + match[0], section)
-        with reference.open("x") as f:
+        with reference.open("x", encoding="utf-8") as f:
             f.write(section.rstrip("\n") + "\n")
         label = ", ".join(titles) if first[1] else "Verified interface notes"
         link = f"Read [{label}](references/{reference.name}).\n\n"
@@ -375,9 +375,9 @@ def antigravity_guide(path):
     start = purposes[0]
     body = body[:start] + "\n\n" + instruction + body[start:]
     text = header + "\n---\n" + body
-    if len(body.encode()) > 24000 or len(text.splitlines()) > 800:
+    if len(text.encode()) >= 24000 or len(text.splitlines()) > 800:
         raise ValueError(f"Review Antigravity skill layout and size: {path}")
-    path.write_text(text)
+    path.write_text(text, encoding="utf-8")
 
 
 def validate_references(root: Path) -> tuple[int, list[tuple[Path, str, Path]]]:
@@ -588,7 +588,12 @@ def main() -> None:
         staged_destination = staged_root / "skills"
         staged_destination.mkdir(parents=True)
         license_text = (root / "LICENSE").read_text(encoding="utf-8")
-        vendored_notice = license_text.rsplit("\n---\n", 1)[-1].partition("\n\n")[2]
+        _, _, appendix = license_text.rpartition("\n---\n")
+        file_header, _, vendored_notice = appendix.partition("\n\n")
+        expected_files = {f"skills/{name}/*" for name in flat_names}
+        fields = file_header.split()
+        if fields[:1] != ["Files:"] or set(fields[1:]) != expected_files:
+            raise ValueError("Update the MIT Files: header in LICENSE for the vendored skills")
 
         provenance: list[dict[str, object]] = []
         outputs: dict[str, str] = {}
@@ -637,6 +642,10 @@ def main() -> None:
             outputs[f"{output_key}_compare_url"] = (
                 f"{url}/compare/{before or 'unknown'}...{sha}"
             )
+
+        for path in staged_destination.rglob("*"):
+            if path.is_file() and path.name.upper().split(".")[0] == "LICENSE":
+                raise ValueError(f"Review nested license before vendoring: {path}")
 
         rewritten_references = 0
         rewritten_upstream_urls = 0

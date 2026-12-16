@@ -9,7 +9,10 @@ description: Configure safe agent behavior around PlanetScale MCP, Insights, sch
 
 Before applying this skill, read `references/scheduled-loops.md` in this directory. If any file is missing or unreadable, stop and report it. Apply only the instructions relevant to the current task.
 
-Define how agents should use PlanetScale MCP safely. Agents should use production telemetry to generate useful work while avoiding autonomous production changes.
+Use read-only telemetry and avoid autonomous production changes.
+Get explicit approval for each billed Insights Agent run and each run
+feedback submission. After an audit, wait for confirmation of the change IDs
+and plan before making changes.
 
 ## Default MCP choice
 
@@ -332,6 +335,9 @@ The loops above run interactively. They can also run on a schedule with no
 human in the loop, in two tiers. Tier 2 requires a standing authorization
 per `../autonomous-execution-mode/SKILL.md`; Tier 1 requires none.
 
+Neither tier may apply audit findings, start Insights Agent runs or send
+run feedback without the required confirmations.
+
 Every scheduled loop, both tiers: re-read authorization at run start,
 stream status to a configured delivery channel, persist a run log, and
 avoid filing duplicates (do not re-file an issue that is already open
@@ -343,8 +349,8 @@ Read [Tier 1 — propose through the review workflow (no authorization needed), 
 
 - Polling MCP on a cron for events webhooks already deliver — use the
   webhook as the trigger; use cron for baselines, sweeps, and audits.
-- Chaining `insights_agent_run.completed` into another Insights Agent run
-  without a bounded reason, which can create recursive automation.
+- Automatically starting another run on `insights_agent_run.completed`.
+  Each new run needs its own explicit approval.
 - A Tier 2 loop whose allowlist is an intent ("keep things healthy")
   rather than bounded operations.
 - Loops that mutate without a delivery channel for status.
