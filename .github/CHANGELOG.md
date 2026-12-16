@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.0.4](https://github.com/planetscale/antigravity-plugin/compare/v1.0.3...v1.0.4) (2026-12-16)
+
+
+### Bug Fixes
+
+* **plugin:** address Google’s Antigravity review of approvals, packaging and licensing ([#13](https://github.com/planetscale/antigravity-plugin/issues/13)) ([538c6b5](https://github.com/planetscale/antigravity-plugin/commit/538c6b5d89ca050be166b586d44eb00d76fdd011))
+* **plugin:** keep maintenance files out of the installed plugin ([#15](https://github.com/planetscale/antigravity-plugin/issues/15)) ([a7b4b81](https://github.com/planetscale/antigravity-plugin/commit/a7b4b818d9dee9e4de35e3202841ef13da2848a4))
+* **skills:** prevent Antigravity from truncating six skill guides ([#11](https://github.com/planetscale/antigravity-plugin/issues/11)) ([da9a7e2](https://github.com/planetscale/antigravity-plugin/commit/da9a7e2dd5a13ce7ed637fa78a7aa58fde14657f))
+* **skills:** remove a no-prompt install hint and a safety claim Google flagged ([#14](https://github.com/planetscale/antigravity-plugin/issues/14)) ([2ddb10e](https://github.com/planetscale/antigravity-plugin/commit/2ddb10e205c83343932b618e12fa6bc569e91479))
+
 ## [1.0.3](https://github.com/planetscale/antigravity-plugin/compare/v1.0.2...v1.0.3) (2026-12-15)
 
 
