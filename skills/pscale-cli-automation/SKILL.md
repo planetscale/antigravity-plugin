@@ -13,7 +13,7 @@ description: >-
 
 ## Purpose
 
-Before applying this skill, read `postgres.md`, `vitess.md` in this directory. If any file is missing or unreadable, stop and report it. Apply only the instructions relevant to the current task.
+Before applying this skill, read `references/postgres.md`, `references/vitess.md` in this directory. If any file is missing or unreadable, stop and report it. Apply only the instructions relevant to the current task.
 
 Teach agents how to invoke `pscale` non-interactively. This skill covers **CLI
 conventions only**, including read-only report downloads. Operational workflows
@@ -234,7 +234,11 @@ pscale insights recommendations dismiss <database> <number> --reason "not applic
 
 Only run it after approval, with the exact recommendation number and reason.
 
-Insights Agent commands need careful gating:
+Starting an Insights Agent run and sending feedback are Class C actions.
+Before each run, show the target and inputs, explain that the organization
+will be billed and a PR may open, and wait for explicit approval. Before
+sending feedback, show the run, rating, reason and exact sanitized note and
+wait for separate explicit approval.
 
 - `pscale insights agent runs create` starts an Insights Agent run for up to
   five slow query fingerprints or schema recommendations. Listing and showing
@@ -242,7 +246,11 @@ Insights Agent commands need careful gating:
   `write_insights_agent`.
 - `pscale insights agent schedules update` enables, disables, or changes the
   recurring `slow_query` or `schema_recommendation` Insights Agent schedule.
-  Treat schedule changes as automation mutations.
+  Treat schedule changes as automation mutations. Branch tuning runs
+  (cluster size, replica count, and parameter recommendations for Vitess and
+  Postgres) are also available through the CLI; verify the exact run-type
+  value in `pscale insights agent --help` rather than guessing it, and gate
+  acceptance of a recommendation like the branch change it queues.
 - Completed Insights Agent runs can be rated with
   `pscale insights agent runs feedback <database> <branch> <number> --org <org>
   --rating useful|not_useful`. For `not_useful`, include a bounded reason such
@@ -355,9 +363,9 @@ returned secret into logs, issues, PRs, or chat:
   `--cidrs ""` clears the list. Values must be IPv4 addresses or CIDR ranges;
   IPv6 and `0.0.0.0/0` are rejected.
 
-Read [Postgres branch operations, Neki configuration-profile commands](postgres.md).
+Read [Postgres branch operations, Neki configuration-profile commands](references/postgres.md).
 
-Read [Vitess operational CLI surfaces](vitess.md).
+Read [Vitess operational CLI surfaces](references/vitess.md).
 
 ## Organization, billing, and audit commands
 

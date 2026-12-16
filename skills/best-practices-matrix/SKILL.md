@@ -7,7 +7,7 @@ description: A concise feature matrix for deciding which PlanetScale safety, obs
 
 ## Purpose
 
-Before applying this skill, read `vitess.md`, `neki.md`, `postgres.md` in this directory. If any file is missing or unreadable, stop and report it. Apply only the instructions relevant to the current task.
+Before applying this skill, read `references/vitess.md`, `references/neki.md`, `references/postgres.md` in this directory. If any file is missing or unreadable, stop and report it. Apply only the instructions relevant to the current task.
 
 Map database findings to recommended PlanetScale features. Use this to ensure the assessment does not miss major safety and operational surfaces.
 
@@ -174,6 +174,9 @@ Recommend:
 - Use Insights Agent runs for selected slow query fingerprints or schema
   recommendations that need deeper analysis; require approval before changing
   recurring schedules.
+- Use Insights Agent branch tuning runs (Vitess and Postgres) as sizing and
+  parameter evidence; accepting a recommendation is an approval-gated branch
+  change, and the 7-day analysis window can miss monthly peaks.
 - Use completed Insights Agent run feedback to label unhelpful runs
   (`wrong_diagnosis`, `fix_wont_work`, `too_risky`, `already_known`,
   `doesnt_fit`, or `other`) without sending secrets or customer data in notes.
@@ -325,11 +328,11 @@ configuration profiles, but it requires a restart and must use a supported
 accepted and the fit is tied to workload evidence or an explicit operational
 requirement.
 
-Read [Vitess-specific recommendations](vitess.md).
+Read [Vitess-specific recommendations](references/vitess.md).
 
-Read [Neki-specific recommendations](neki.md).
+Read [Neki-specific recommendations](references/neki.md).
 
-Read [Postgres-specific recommendations](postgres.md).
+Read [Postgres-specific recommendations](references/postgres.md).
 
 ## Output
 

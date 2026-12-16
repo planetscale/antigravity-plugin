@@ -2,7 +2,7 @@
 
 The commands below are useful in automation, but they are not all equally safe.
 Use them as documented CLI surfaces, while still applying the operation classes
-in `../change-gates-and-approval-contract/SKILL.md`.
+in `../../change-gates-and-approval-contract/SKILL.md`.
 
 ### Deploy requests
 
@@ -129,7 +129,7 @@ pscale keyspace parameters changes list <database> <branch> <keyspace> --org <or
 
 Listing current/default values and rollout changes is read-only. Changing or
 resetting a parameter is behavior-changing and requires explicit approval under
-`../change-gates-and-approval-contract/SKILL.md`:
+`../../change-gates-and-approval-contract/SKILL.md`:
 
 ```bash
 pscale keyspace parameters set <database> <branch> <keyspace> --org <org> --format json \
@@ -149,7 +149,7 @@ installed CLI supports the current flags. CLI v0.344.0 and later supports
 `pscale keyspace update-settings` with `--disk-scaling-strategy`,
 `--max-storage`, and `--storage`. These flags mutate keyspace storage behavior;
 they require the approval gates in
-`../change-gates-and-approval-contract/SKILL.md`.
+`../../change-gates-and-approval-contract/SKILL.md`.
 
 `pscale keyspace delete <database> <branch> <keyspace> --org <org>` is
 destructive and requires the same approval contract.
@@ -170,7 +170,7 @@ For automation:
   observational.
 - Do not create, start, stop, cancel, cut over, reparent, or update routing or
   tablet controls without following
-  `../change-gates-and-approval-contract/SKILL.md`.
+  `../../change-gates-and-approval-contract/SKILL.md`.
 
 ### Vitess imports and MoveTables
 
@@ -186,7 +186,7 @@ pscale branch vtctl vdiff <database> <branch> --org <org> --format json
 ```
 
 Treat any `next_steps` command as a suggestion to classify against
-`../change-gates-and-approval-contract/SKILL.md`, not as permission
+`../../change-gates-and-approval-contract/SKILL.md`, not as permission
 to run it. `pscale branch vtctl move-tables` includes subcommands such as
 `create`, `start`, `stop`, `switch-traffic`, `reverse-traffic`, `complete`, and
 `cancel`. Treat any subcommand that creates a workflow, changes

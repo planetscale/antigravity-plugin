@@ -62,9 +62,7 @@ Allowed without approval:
 Allowed by default; requires approval only when the operator has demanded strict no-mutation mode:
 
 - Creating a query-pattern report through an API POST, even if the result is read-only telemetry.
-- Starting or canceling a bounded one-shot Insights Agent run for selected slow query fingerprints or schema recommendations.
-- Submitting feedback on a completed Insights Agent run, provided the note does
-  not include secrets, personal data, customer data, or proprietary code.
+- Canceling a bounded one-shot Insights Agent run.
 - Triggering a webhook test event.
 - Creating temporary local branches or files.
 - Opening PRs or issues in external tools.
@@ -92,6 +90,12 @@ cleanup.
 
 Always requires explicit approval:
 
+- Start an Insights Agent run, including branch tuning. Show the organization,
+  database, branch and inputs. Explain that the organization will be billed
+  and the run may open a PR. Wait for explicit approval of this run.
+- Submit Insights Agent feedback. Show the target run, rating, reason and
+  exact note to be sent to PlanetScale. Omit secrets, personal data, customer
+  data and proprietary code. Wait for explicit approval of that payload.
 - Enable or disable safe migrations, including through the dashboard, API,
   CLI, or Terraform.
 - Change deploy request approval settings.
@@ -110,7 +114,11 @@ Always requires explicit approval:
   organization, database, user, tool, customer, or assessment context.
 - Change organization MCP query access.
 - Enable raw query collection.
-- Enable, disable, or change recurring Insights Agent schedules.
+- Enable, disable, or change recurring Insights Agent schedules, including
+  branch tuning schedules.
+- Accept an Insights Agent branch tuning recommendation. Acceptance queues a
+  branch change (cluster resize, replica count, or parameter update), so it
+  takes the gate of that underlying change, including restart warnings.
 - Dismiss a schema recommendation.
 - Enable/disable extensions, update Neki configuration profiles, or change
   database settings and parameters, including settings that require restart.
@@ -311,6 +319,12 @@ operator explicitly acknowledges the risk, names a scope, and states whether
 production is included, that acknowledgment substitutes for per-change approval
 of Class B/C (and Class D when production is included) actions **within the
 named scope only**.
+
+Neither standing authorization nor risk acknowledgment can waive these steps:
+
+- Ask for each Insights Agent run and feedback submission as described in Class C.
+- After an audit, show the report and execution plan. Wait for explicit
+  approval of the change IDs and plan before applying any changes.
 
 Everything else in this skill still applies in autonomous mode:
 

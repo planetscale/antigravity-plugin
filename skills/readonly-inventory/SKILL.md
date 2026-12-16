@@ -7,7 +7,7 @@ description: Collect read-only evidence about PlanetScale org, database, branche
 
 ## Purpose
 
-Before applying this skill, read `interfaces.md`, `engine-checks.md` in this directory. If any file is missing or unreadable, stop and report it. Apply only the instructions relevant to the current task.
+Before applying this skill, read `references/interfaces.md`, `references/engine-checks.md` in this directory. If any file is missing or unreadable, stop and report it. Apply only the instructions relevant to the current task.
 
 Build an evidence-backed inventory of a PlanetScale database without making changes.
 
@@ -123,7 +123,7 @@ Verify an endpoint path in the API reference before calling it. A 404 from
 an unverified path is a wrong path, not a finding; do not record it as
 platform state and do not conclude "not configured" from it.
 
-Read [Verified interface notes](interfaces.md).
+Read [Verified interface notes](references/interfaces.md).
 
 ## Inventory checklist
 
@@ -382,7 +382,7 @@ Record:
 - Whether service tokens are least-privilege and use IP restrictions where
   appropriate.
 
-Read [Postgres Traffic Control, Postgres safety, Parameters and infrastructure as code, Neki topology and sizing, Neki query planning, Neki safety, Vitess safety](engine-checks.md).
+Read [Postgres Traffic Control, Postgres safety, Parameters and infrastructure as code, Neki topology and sizing, Neki query planning, Neki safety, Vitess safety](references/engine-checks.md).
 
 ## Evidence format
 

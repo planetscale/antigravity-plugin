@@ -3,7 +3,7 @@
     {
       "repo": "skills",
       "url": "https://github.com/planetscale/skills",
-      "sha": "7abaf330951362a880088c6ed725954d5656ea87",
+      "sha": "46aec5f7362b1e58a652bf5baf4c30fb4eb5a8ed",
       "namespace": "planetscale",
       "skills": [
         "autonomous-execution-mode",

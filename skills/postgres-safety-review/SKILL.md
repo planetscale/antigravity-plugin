@@ -7,7 +7,7 @@ description: Review PlanetScale Postgres for Traffic Control, query tags, roles,
 
 ## Purpose
 
-Before applying this skill, read `insights.md`, `connections.md`, `configuration.md` in this directory. If any file is missing or unreadable, stop and report it. Apply only the instructions relevant to the current task.
+Before applying this skill, read `references/insights.md`, `references/connections.md`, `references/configuration.md` in this directory. If any file is missing or unreadable, stop and report it. Apply only the instructions relevant to the current task.
 
 Recommend best practices for a PlanetScale Postgres database. Focus on availability protection, application isolation, recovery, safe automation, and observability. Do not apply changes.
 
@@ -203,7 +203,7 @@ Recommended rollout:
 
 Do not enable pg_strict without approval because it can block application queries after new connections are established.
 
-Read [Query Insights and pginsights](insights.md).
+Read [Query Insights and pginsights](references/insights.md).
 
 ## Query tags
 
@@ -453,9 +453,9 @@ unavailability is acceptable. Do not sleep or wake a database without approval;
 production sleep/wake needs the same confirmation, rollback, and monitoring
 discipline as other availability-impacting actions.
 
-Read [Connections, pooling, and network safety, Dedicated read replicas](connections.md).
+Read [Connections, pooling, and network safety, Dedicated read replicas](references/connections.md).
 
-Read [Cluster parameters, Extensions](configuration.md).
+Read [Cluster parameters, Extensions](references/configuration.md).
 
 ## Webhook recommendations for Postgres
 
