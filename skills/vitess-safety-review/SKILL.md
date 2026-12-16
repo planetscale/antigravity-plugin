@@ -7,7 +7,7 @@ description: Review a PlanetScale Vitess database for safe migrations, deploy re
 
 ## Purpose
 
-Before applying this skill, read `observability.md`, `replicas.md` in this directory. If any file is missing or unreadable, stop and report it. Apply only the instructions relevant to the current task.
+Before applying this skill, read `references/observability.md`, `references/replicas.md` in this directory. If any file is missing or unreadable, stop and report it. Apply only the instructions relevant to the current task.
 
 Recommend best practices for a PlanetScale Vitess database. Focus on production safety, deployability, observability, and agent-safe automation. Do not apply any changes.
 
@@ -197,7 +197,7 @@ Do not cancel queries or terminate connections from the dashboard without
 explicit approval for the named branch/session; those actions can interrupt
 application work.
 
-Read [Query Insights, Prometheus reparent and VTOrc metrics, Anomalies, Schema recommendations](observability.md).
+Read [Query Insights, Prometheus reparent and VTOrc metrics, Anomalies, Schema recommendations](references/observability.md).
 
 ### Backups and restore
 
@@ -291,7 +291,7 @@ may inventory keyspaces and propose cleanup, but must not delete keyspaces
 without the production-data approval path in
 `../change-gates-and-approval-contract/SKILL.md`.
 
-Read [Read-only regions and cluster shape, Read-only (`rdonly`) replicas, VTGate capacity and configuration](replicas.md).
+Read [Read-only regions and cluster shape, Read-only (`rdonly`) replicas, VTGate capacity and configuration](references/replicas.md).
 
 ### VTTablet and MySQL settings
 

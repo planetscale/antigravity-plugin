@@ -16,7 +16,9 @@ These skills drive PlanetScale itself: they gather evidence through the PlanetSc
 ## Rules that apply to all of them
 
 - Gather read-only evidence before recommending anything.
-- Never create, modify, or delete a PlanetScale resource without explicit approval; `change-gates-and-approval-contract` defines the approval contract, and `autonomous-execution-mode` defines the only conditions under which approval can be granted up front.
+- Get approval before creating, modifying or deleting a PlanetScale resource. Follow `change-gates-and-approval-contract` and `autonomous-execution-mode` for changes.
+- Get explicit confirmation for each billed Insights Agent run and each submission of run feedback.
+- After an audit, present the report and wait for confirmation of the change IDs and plan before applying changes. Advance authorization cannot waive these confirmations.
 - State what you verified separately from what you inferred.
 
 ## Skills

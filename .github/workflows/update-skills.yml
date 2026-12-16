@@ -115,7 +115,7 @@ jobs:
       - name: Detect vendored changes
         id: changes
         run: |
-          if [ -n "$(git status --porcelain -- skills third_party skill-sources.json)" ]; then
+          if [ -n "$(git status --porcelain -- skills skill-sources.json)" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -155,5 +155,4 @@ jobs:
             - Upstream compare: ${{ steps.sync.outputs.skills_compare_url }}
           add-paths: |
             skills
-            third_party
             skill-sources.json

@@ -37,7 +37,7 @@ Verified interface notes (recheck against the docs when a command fails):
   `pscale org sso domain list --org <org>` are read-only SSO inventory
   commands. Mutating `pscale org sso` subcommands require `manage_sso` and
   the approval gate in
-  `../change-gates-and-approval-contract/SKILL.md`.
+  `../../change-gates-and-approval-contract/SKILL.md`.
 - `pscale oidc-trust providers list --org <org>` and
   `pscale oidc-trust providers show <provider> --org <org>` — inspect
   supported OIDC providers and token claims. Inventory existing trusts with
@@ -182,7 +182,7 @@ Verified interface notes (recheck against the docs when a command fails):
   concurrency. `pscale keyspace update-settings ...` is mutating; changes
   such as `--throttler-enabled` and `--throttler-threshold` are not
   inventory and require the approval gates in
-  `../change-gates-and-approval-contract/SKILL.md`.
+  `../../change-gates-and-approval-contract/SKILL.md`.
 - `pscale keyspace parameters list <database> <branch> <keyspace> --org
   <org> --format json` and `pscale keyspace parameters changes list
   <database> <branch> <keyspace> --org <org> --format json` — read-only
@@ -286,7 +286,7 @@ Verified interface notes (recheck against the docs when a command fails):
 
 Record access failures (403s, missing token scopes, timeouts) in the
 internal run log for the operator. They are not findings and do not enter
-the customer report (see `../customer-report-template/SKILL.md`).
+the customer report (see `../../customer-report-template/SKILL.md`).
 Do not infer the organization MCP query access setting from a missing query
 tool alone; query tools can also be absent because the client used the
 insights-only server, a service token is missing permissions, or the OAuth

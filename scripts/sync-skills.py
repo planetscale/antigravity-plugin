@@ -332,9 +332,9 @@ def antigravity_headings(body):
 
 
 def antigravity_guide(path):
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     header, body = text.split("\n---\n", 1)
-    if len(body.encode()) <= 24000 and len(text.splitlines()) <= 800:
+    if len(text.encode()) < 24000 and len(text.splitlines()) <= 800:
         return
     groups = ANTIGRAVITY_REFERENCES.get(path.parent.name)
     if not groups:
@@ -354,14 +354,16 @@ def antigravity_guide(path):
         section = body[first.start():end]
         if len(section.encode()) > 46080 or len(section.splitlines()) > 800:
             raise ValueError(f"Antigravity reference exceeds one read in {path}: {name}")
-        reference = path.with_name(f"{name}.md")
-        with reference.open("x") as f:
+        reference = path.parent / "references" / f"{name}.md"
+        reference.parent.mkdir(exist_ok=True)
+        section = REFERENCE.sub(lambda match: "../" + match[0], section)
+        with reference.open("x", encoding="utf-8") as f:
             f.write(section.rstrip("\n") + "\n")
         label = ", ".join(titles) if first[1] else "Verified interface notes"
-        link = f"Read [{label}]({reference.name}).\n\n"
+        link = f"Read [{label}](references/{reference.name}).\n\n"
         body = body[:first.start()] + link + body[end:]
 
-    files = ", ".join(f"`{name}.md`" for name in groups)
+    files = ", ".join(f"`references/{name}.md`" for name in groups)
     instruction = (
         f"Before applying this skill, read {files} in this directory. "
         "If any file is missing or unreadable, stop and report it. "
@@ -373,9 +375,9 @@ def antigravity_guide(path):
     start = purposes[0]
     body = body[:start] + "\n\n" + instruction + body[start:]
     text = header + "\n---\n" + body
-    if len(body.encode()) > 24000 or len(text.splitlines()) > 800:
+    if len(text.encode()) >= 24000 or len(text.splitlines()) > 800:
         raise ValueError(f"Review Antigravity skill layout and size: {path}")
-    path.write_text(text)
+    path.write_text(text, encoding="utf-8")
 
 
 def validate_references(root: Path) -> tuple[int, list[tuple[Path, str, Path]]]:
@@ -403,16 +405,13 @@ def validate_references(root: Path) -> tuple[int, list[tuple[Path, str, Path]]]:
 
 def install_staged_tree(
     staged_skills: Path,
-    staged_third_party: Path,
     staged_provenance: Path,
     destination: Path,
-    third_party: Path,
     provenance_path: Path,
     backup_root: Path,
 ) -> None:
     replacements = (
         (staged_skills, destination, backup_root / "skills"),
-        (staged_third_party, third_party, backup_root / "third_party"),
         (staged_provenance, provenance_path, backup_root / "skill-sources.json"),
     )
     installed: list[tuple[Path, Path]] = []
@@ -502,7 +501,6 @@ def main() -> None:
 
     root = Path(__file__).resolve().parents[1]
     destination = root / "skills"
-    third_party = root / "third_party"
     provenance_path = root / "skill-sources.json"
     old_sources = previous_sources(provenance_path)
     local_sources = {
@@ -588,12 +586,14 @@ def main() -> None:
 
         staged_root = temp_root / "staged"
         staged_destination = staged_root / "skills"
-        staged_third_party = staged_root / "third_party"
         staged_destination.mkdir(parents=True)
-        if third_party.is_dir():
-            shutil.copytree(third_party, staged_third_party)
-        else:
-            staged_third_party.mkdir(parents=True)
+        license_text = (root / "LICENSE").read_text(encoding="utf-8")
+        _, _, appendix = license_text.rpartition("\n---\n")
+        file_header, _, vendored_notice = appendix.partition("\n\n")
+        expected_files = {f"skills/{name}/*" for name in flat_names}
+        fields = file_header.split()
+        if fields[:1] != ["Files:"] or set(fields[1:]) != expected_files:
+            raise ValueError("Update the MIT Files: header in LICENSE for the vendored skills")
 
         provenance: list[dict[str, object]] = []
         outputs: dict[str, str] = {}
@@ -621,10 +621,10 @@ def main() -> None:
                     f"{repo_name} has no LICENSE at its root; review the "
                     "upstream license before vendoring its skills"
                 )
-            license_destination = staged_third_party / repo_name
-            shutil.rmtree(license_destination, ignore_errors=True)
-            license_destination.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(license_source, license_destination / "LICENSE")
+            if license_source.read_text(encoding="utf-8").strip() != vendored_notice.strip():
+                raise ValueError(
+                    f"{repo_name} license differs from the vendored notice in LICENSE"
+                )
 
             sha = git("-C", str(source), "rev-parse", "HEAD")
             provenance.append(
@@ -642,6 +642,10 @@ def main() -> None:
             outputs[f"{output_key}_compare_url"] = (
                 f"{url}/compare/{before or 'unknown'}...{sha}"
             )
+
+        for path in staged_destination.rglob("*"):
+            if path.is_file() and re.match(r"(?:LICEN[CS]E|COPYING)(?:[._-]|$)", path.name, re.I):
+                raise ValueError(f"Review nested license before vendoring: {path}")
 
         rewritten_references = 0
         rewritten_upstream_urls = 0
@@ -689,10 +693,8 @@ def main() -> None:
         write_outputs(outputs)
         install_staged_tree(
             staged_destination,
-            staged_third_party,
             staged_provenance,
             destination,
-            third_party,
             provenance_path,
             temp_root / "backup",
         )

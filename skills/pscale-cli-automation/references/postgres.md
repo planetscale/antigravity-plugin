@@ -57,7 +57,7 @@ the restart requirement from `parameters list` before proposing any change.
 
 `pscale branch switchover <database> <branch> --org <org>` is syntactically
 simple but operationally mutating; load
-`../change-gates-and-approval-contract/SKILL.md` before running it.
+`../../change-gates-and-approval-contract/SKILL.md` before running it.
 It moves a Postgres branch primary on demand. Add `--candidate <replica-name>`
 only when the operator has selected a specific eligible replica; otherwise
 PlanetScale chooses an eligible replica automatically. On a branch without
@@ -70,7 +70,7 @@ and `pscale branch switchover show <database> <branch> <id>`.
 ### Restores and backups
 
 These change state and must be handled under
-`../change-gates-and-approval-contract/SKILL.md`:
+`../../change-gates-and-approval-contract/SKILL.md`:
 
 - Postgres point-in-time restore branches: use `pscale branch create` with
   `--from <source-branch> --restore-point <timestamp>` (Postgres-only, cannot
@@ -106,7 +106,7 @@ pscale role get <database> <branch> <role-id> --org <org> --dedicated-read-repli
 Use these commands only after checking the current `pscale agent-guide` and the
 relevant workflow skill. Inventory commands are read-only; create/update
 commands are behavior-changing and require approval under
-`../change-gates-and-approval-contract/SKILL.md`.
+`../../change-gates-and-approval-contract/SKILL.md`.
 
 ```bash
 pscale size cluster list --engine neki --format json

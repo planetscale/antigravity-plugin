@@ -53,7 +53,7 @@ Both track `main`. The sync script copies each upstream skill directly under `sk
 
 Each set has an index skill at `skills/planetscale/SKILL.md` or `skills/database/SKILL.md`, generated from templates in `skill-index/`. Edit the templates to update the indexes.
 
-For guides that exceed Antigravity’s preload limit, the sync script keeps core instructions in `SKILL.md` and moves selected sections to linked files in the same directory. Run the sync script to regenerate both.
+For guides that exceed Antigravity’s preload limit, the sync script keeps core instructions in `SKILL.md` and moves selected sections to linked files in the skill’s `references/` directory. Run the sync script to regenerate both.
 
 ### Local testing
 
@@ -75,4 +75,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-This project is licensed under the [Apache License 2.0](LICENSE).
+The plugin and its generated indexes use Apache 2.0. The bundled skills retain their upstream MIT license. Both notices are in [LICENSE](LICENSE).

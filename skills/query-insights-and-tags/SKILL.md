@@ -102,6 +102,10 @@ Service tokens are unchanged by DPoP. Custom OAuth API clients that opt in to
 DPoP-bound tokens must send a DPoP proof on the token request and a fresh proof
 on each API request.
 
+The dashboard Insights view is no longer limited to the last 7 days: navigate
+back through previous weeks to establish baselines and spot weekly or monthly
+periodicity before drawing conclusions from a single window.
+
 - `/insights` — aggregated statistics per query pattern over the requested
   window. Set the window with `from`/`to` (ISO 8601) or `period` (for
   example `1h`, `24h`); search SQL patterns with `q`; sort server-side with
@@ -313,12 +317,14 @@ Assessments should evaluate both.
 
 ### Insights Agent
 
-When a slow query or schema recommendation needs deeper triage, use an
-Insights Agent run as an analysis input rather than inventing the diagnosis.
-Start a run from the CLI with `pscale insights agent runs create` or from MCP
+Reuse existing runs first. Before starting any Insights Agent run, including
+branch tuning, show the organization, database, branch and inputs. Explain
+that the organization will be billed and the run may open a PR. Wait for
+explicit approval of this run (Class C).
+
+After approval, start a run from the CLI with `pscale insights agent runs create` or from MCP
 with `start_insights_agent_run`, passing at most five slow query
-fingerprints or schema recommendations. List/show existing runs first when
-possible to avoid duplicate work.
+fingerprints or schema recommendations.
 
 Service tokens need `read_insights_agent` to list and show runs, and
 `write_insights_agent` to start or cancel runs. Updating recurring
@@ -327,11 +333,24 @@ Service tokens need `read_insights_agent` to list and show runs, and
 `update_insights_agent_schedule` is an automation change and needs
 approval under `../change-gates-and-approval-contract/SKILL.md`.
 
+Branch tuning runs (Vitess and PlanetScale Postgres; not yet Neki) analyze the
+last 7 days of Insights data, CPU and memory metrics, and current parameters,
+then recommend cluster size, replica count, or parameter changes. Each
+recommendation carries evidence, a risk level, cost implications, and a
+restart warning when applicable. Nothing is applied automatically: accepting a
+recommendation queues a normal branch change rather than opening a PR, so gate
+acceptance by the underlying resize, replica, or parameter change class. Runs
+can start on demand (dashboard **Clusters** page, CLI, or MCP) or on a
+per-branch schedule. The 7-day window misses periodic peaks such as monthly
+batch jobs; check older Insights weeks before accepting a downsize.
+
 When Insights Agent is part of the workflow, review completed runs alongside
 the underlying query patterns or schema recommendations:
 
 - Confirm whether a run opened a PR, explained that no change was justified, or
   failed/skipped.
+- Before sending feedback (Class C), show the target run, rating, reason
+  and exact note. Wait for explicit approval to submit that payload.
 - Completed runs can be rated from the dashboard, CLI
   (`pscale insights agent runs feedback`), API, or MCP
   (`submit_insights_agent_feedback`). Use feedback to record

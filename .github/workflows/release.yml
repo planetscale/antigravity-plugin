@@ -49,8 +49,7 @@ jobs:
             CONTRIBUTING.md \
             skill-index/ \
             assets/ \
-            skills/ \
-            third_party/
+            skills/
 
       - name: Upload release asset
         if: ${{ steps.release.outputs.release_created }}

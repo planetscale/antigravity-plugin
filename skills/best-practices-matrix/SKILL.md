@@ -7,9 +7,11 @@ description: A concise feature matrix for deciding which PlanetScale safety, obs
 
 ## Purpose
 
-Before applying this skill, read `vitess.md`, `neki.md`, `postgres.md` in this directory. If any file is missing or unreadable, stop and report it. Apply only the instructions relevant to the current task.
+Before applying this skill, read `references/vitess.md`, `references/neki.md`, `references/postgres.md` in this directory. If any file is missing or unreadable, stop and report it. Apply only the instructions relevant to the current task.
 
-Map database findings to recommended PlanetScale features. Use this to ensure the assessment does not miss major safety and operational surfaces.
+Map database findings to recommended PlanetScale features. Recommend changes only.
+Wait for the operator to confirm the change IDs and plan after the audit
+before applying changes.
 
 ## Cross-engine recommendations
 
@@ -171,10 +173,16 @@ Recommend:
   schedules.
 - Put database targeting and safety rules in `AGENTS.md`.
 - Agents generate PRs/issues/change plans; humans approve database changes.
-- Use Insights Agent runs for selected slow query fingerprints or schema
-  recommendations that need deeper analysis; require approval before changing
-  recurring schedules.
-- Use completed Insights Agent run feedback to label unhelpful runs
+- Propose Insights Agent runs for slow query fingerprints or schema
+  recommendations. Show the target and inputs. Explain that the organization
+  will be billed and the run may open a PR.
+  Get explicit approval for each run, including branch tuning. Changing a
+  recurring schedule also requires approval.
+- Use Insights Agent branch tuning runs (Vitess and Postgres) as sizing and
+  parameter evidence; accepting a recommendation is an approval-gated branch
+  change, and the 7-day analysis window can miss monthly peaks.
+- Before sending Insights Agent feedback, show the run, rating, reason and
+  exact sanitized note and get explicit approval. Label unhelpful runs
   (`wrong_diagnosis`, `fix_wont_work`, `too_risky`, `already_known`,
   `doesnt_fit`, or `other`) without sending secrets or customer data in notes.
 - For long-lived service tokens used by agents or CI, restrict API use to known
@@ -325,11 +333,11 @@ configuration profiles, but it requires a restart and must use a supported
 accepted and the fit is tied to workload evidence or an explicit operational
 requirement.
 
-Read [Vitess-specific recommendations](vitess.md).
+Read [Vitess-specific recommendations](references/vitess.md).
 
-Read [Neki-specific recommendations](neki.md).
+Read [Neki-specific recommendations](references/neki.md).
 
-Read [Postgres-specific recommendations](postgres.md).
+Read [Postgres-specific recommendations](references/postgres.md).
 
 ## Output
 
