@@ -449,7 +449,7 @@ def render_index(
     namespace: str,
     children: list[tuple[str, str]],
 ) -> None:
-    template = template_root / "skill-index" / namespace / "SKILL.md"
+    template = template_root / ".github" / "skill-index" / namespace / "SKILL.md"
     if not template.is_file():
         raise ValueError(f"missing index template: {template}")
 
@@ -499,7 +499,7 @@ def main() -> None:
     parser.add_argument("--database-skills-source", type=Path)
     args = parser.parse_args()
 
-    root = Path(__file__).resolve().parents[1]
+    root = Path(__file__).resolve().parents[2]
     destination = root / "skills"
     provenance_path = root / "skill-sources.json"
     old_sources = previous_sources(provenance_path)
@@ -610,7 +610,12 @@ def main() -> None:
             for name, skill_dir, description, _ in skills:
                 child_destination = staged_destination / name
                 reject_symlinks(skill_dir)
-                shutil.copytree(skill_dir, child_destination, symlinks=True)
+                shutil.copytree(
+                    skill_dir,
+                    child_destination,
+                    symlinks=True,
+                    ignore=shutil.ignore_patterns("agents"),
+                )
                 rewrite_name(child_destination / "SKILL.md", name)
                 index_children.setdefault(namespace, []).append((name, description))
 

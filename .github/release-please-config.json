@@ -5,6 +5,7 @@
     ".": {
       "release-type": "simple",
       "initial-version": "1.0.0",
+      "changelog-path": ".github/CHANGELOG.md",
       "extra-files": [
         {
           "type": "json",

@@ -20,7 +20,7 @@ jobs:
 
       - name: Sync vendored skills
         id: sync
-        run: python3 scripts/sync-skills.py
+        run: python3 .github/scripts/sync-skills.py
 
       - name: Validate skills layout
         run: |

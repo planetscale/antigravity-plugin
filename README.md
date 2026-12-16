@@ -51,7 +51,7 @@ The plugin bundles skills from two upstream repositories.
 
 Both track `main`. The sync script copies each upstream skill directly under `skills/`, using the frontmatter `name` as the directory name. Antigravity requires each skill's folder name to match its `name`. Operating skills drop the `planetscale-` prefix, and engine skills get a `database-` prefix. Source commit SHAs are recorded in `skill-sources.json`.
 
-Each set has an index skill at `skills/planetscale/SKILL.md` or `skills/database/SKILL.md`, generated from templates in `skill-index/`. Edit the templates to update the indexes.
+Each set has an index skill at `skills/planetscale/SKILL.md` or `skills/database/SKILL.md`, generated from templates in `.github/skill-index/`. Edit the templates to update the indexes.
 
 For guides that exceed Antigravity’s preload limit, the sync script keeps core instructions in `SKILL.md` and moves selected sections to linked files in the skill’s `references/` directory. Run the sync script to regenerate both.
 
@@ -60,7 +60,7 @@ For guides that exceed Antigravity’s preload limit, the sync script keeps core
 ```bash
 git clone https://github.com/planetscale/antigravity-plugin.git
 cd antigravity-plugin
-python3 scripts/sync-skills.py      # refresh vendored skills
+python3 .github/scripts/sync-skills.py      # refresh vendored skills
 agy plugin validate . --strict      # must pass
 agy plugin install .                # install your working copy
 ```
