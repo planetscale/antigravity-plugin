@@ -50,10 +50,8 @@ Deploy requests that partially fail can retry only the failed tables:
 pscale deploy-request retry <database> <number> --org <org> --format json
 ```
 
-Use this after inspecting the failed tables and error details. It is a schema
-deployment recovery action, not a generic transient retry; for production deploy
-requests it requires the same approval or standing authorization as applying
-production DDL.
+Inspect the failed tables and errors first. Retry only as part of the
+explicitly approved recovery plan. Production DDL approvals still apply.
 
 Other deploy request mutations that require approval:
 

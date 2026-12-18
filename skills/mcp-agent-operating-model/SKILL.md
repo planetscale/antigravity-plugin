@@ -11,8 +11,16 @@ Before applying this skill, read `references/scheduled-loops.md` in this directo
 
 Use read-only telemetry and avoid autonomous production changes.
 Get explicit approval for each billed Insights Agent run and each run
-feedback submission. After an audit, wait for confirmation of the change IDs
-and plan before making changes.
+feedback submission. Before any mutation, wait for approval of the concrete
+plan. After an audit, include the report and confirm the change IDs.
+
+Never call `submit_mcp_feedback` or `ask_documentation_question` in the
+turn that asks for it. Show the exact text first and wait for the reply.
+
+In an unattended or scheduled run, nobody can confirm. Make no outbound
+call or remote write, including tickets, channel posts and webhook tests,
+even when standing authorization names them. Save local drafts and report
+what is pending. A message that only says to continue confirms nothing.
 
 ## Default MCP choice
 
@@ -61,6 +69,12 @@ the MCP server and agent loop actually needed: `read_insights_agent` is enough
 to list and show Insights Agent runs, while starting, canceling, or changing
 Insights Agent schedules needs `write_insights_agent`.
 
+IP-restricted service tokens work with the hosted MCP server at
+`mcp.pscale.dev`. The token's IP restrictions are checked against the MCP
+client's address, not the MCP server's egress IPs, so list the addresses the
+client connects from. Prefer IP restrictions for long-lived MCP service tokens
+when the client's egress is stable.
+
 Do not put service token values in `AGENTS.md`, skill output, issue text, PR
 descriptions, or logs. Project instructions may name the intended auth method,
 required scopes, secret-manager location, and rotation owner, but must not
@@ -88,7 +102,11 @@ people authorized each app, when it was last authorized, and the permissions
 the app currently has on organizations, databases, and branches.
 
 Dynamically registered apps, including MCP clients, are hidden by default in
-that view. Clear `Hide DCR apps` when inventorying MCP access. Revoking access
+that view. Clear `Hide DCR apps` when inventorying MCP access. MCP clients that
+support Client ID Metadata Documents (including Claude, Claude Code, and Codex)
+now connect with a metadata document URL as their client ID instead of
+dynamic client registration, while other clients still use DCR; review both
+kinds and do not assume the DCR filter alone covers every MCP client. Revoking access
 removes the app from that organization only; it does not affect other
 organizations and users can authorize the app again through its normal flow.
 Treat revocation as an approved change, not a default assessment action.
@@ -101,11 +119,15 @@ questions to the PlanetScale team. Treat these as external communication tools,
 not read-only evidence collection: each submission can include the tool,
 organization, database, PlanetScale user ID, and email address.
 
-Do not call these tools from scheduled loops or routine assessments by default.
-Use them only when the operator explicitly asks to send feedback or ask
-PlanetScale a question, or after approval of the exact text and context to
-submit. If an MCP gap blocks the assessment, record it in the run log and report
-the missing evidence; do not submit it automatically.
+Before every call, reply with the tool, destination, exact text and any
+attached context, then stop without calling the tool. Call it only after
+the operator's next message approves the text you showed.
+
+The request to send is not that confirmation. This holds when the operator
+supplies the text, says the content is generic or contains no customer
+information, or says to send it now without waiting. Approval of a plan is
+also insufficient. If the operator is unavailable, save a local draft.
+Record missing evidence in the run log.
 
 ## Hosted MCP egress
 
@@ -153,7 +175,7 @@ targeting section to `AGENTS.md` or equivalent project instructions:
 - Agent identity and whether it uses a predefined or custom organization role.
 - Which identity agents and CI use: personal OAuth/MCP client, organization
   service token, or OIDC trust. Prefer OIDC short-lived service tokens for
-  GitHub Actions, Depot CI, and Buildkite pipelines.
+  GitHub Actions, Depot CI, Buildkite pipelines, and AWS workloads.
 - Whether agents may use MCP insights-only or full MCP.
 - MCP authentication model for this project: OAuth for interactive use, or a
   service token for approved headless/CI use.
@@ -207,35 +229,22 @@ Allowed by default:
   for the target branch.
 - Read branch backups and backup policies when the client has the backups
   permission.
-- Inspect repository code.
-- Correlate query patterns with code.
-- List and show Insights Agent runs and schedules, and read Insights Agent run
-  results.
-- File issues.
-- Open pull requests.
-- Create development branches.
-- Apply DDL and migrations to non-production development branches.
-- Open deploy requests into branches protected by a review workflow.
-- Draft Traffic Control budget proposals.
-- Draft webhook receiver requirements.
-- Draft Neki topology, managed DDL, and router-group proposals.
+- Correlate query patterns with repository code.
+- Inspect Insights Agent runs, schedules, and results.
+- Draft issues, PRs, migrations, deploy requests, Traffic Control budgets,
+  webhook receiver requirements, and Neki topology, managed DDL, or router-group proposals.
 
-Where a PR + deploy-request workflow exists, the default deliverable for a
-schema recommendation is the complete reviewable unit: development branch
-with the DDL applied, PR with evidence (fingerprint, metrics, expected
-effect), and an open deploy request. The human action is the merge/deploy
-decision, not shepherding the proposal into existence. If the schema diff is
-edited after that review, PlanetScale dismisses deploy request approvals and
-removes the request from the queue, so the loop must surface the new diff for
-fresh review instead of relying on the old approval.
+Follow `../change-gates-and-approval-contract/SKILL.md`.
+Confirm each Class B action separately, including branch creation, migration,
+PR publication, and opening a deploy request. Include the fingerprint,
+metrics, and expected effect in the PR. A changed Vitess schema diff
+invalidates approvals and dequeues the request. Present it for fresh review.
 
-Before creating development branches in bulk, read the database branch
-inventory and respect the configured development branch limit. The default
-limit is 100 and the database setting can range from 1 to 5,000. If the
-limit is close or already reached, do not fan out proposals; produce a
-smaller batch and recommend branch cleanup or an explicit limit change.
+Check branch inventory before bulk creation. Respect the configured limit
+(default 100, range 1 to 5,000). Near capacity, reduce the batch and
+recommend cleanup or an explicitly approved limit change.
 
-Not allowed by default (the review-gate actions and non-reviewable mutations):
+Not allowed by default:
 
 - Execute write SQL against production.
 - Execute DDL directly against production branches.
@@ -306,7 +315,7 @@ Not allowed by default (the review-gate actions and non-reviewable mutations):
 4. If deeper analysis is needed, propose an Insights Agent run with up to
    five fingerprints or recommendations. Start it only after the operator
    confirms the target, inputs and billing. Skip it on unattended runs.
-5. Generate ranked issues or PRs.
+5. Draft ranked issues or PRs for review.
 6. Human reviews.
 7. Human approves any database-affecting action.
 
@@ -318,7 +327,7 @@ Not allowed by default (the review-gate actions and non-reviewable mutations):
    `pscale insights errors show` for error fingerprints.
 3. Identify source route/job/deploy.
 4. Produce incident note and proposed remediation.
-5. If code fix is obvious, open PR.
+5. If the code fix is obvious, draft a PR.
 6. If database change is needed, create a proposed change set only.
 
 ### Traffic Control loop
@@ -331,17 +340,9 @@ Not allowed by default (the review-gate actions and non-reviewable mutations):
 
 ## Scheduled loops (cron / Automations)
 
-The loops above run interactively. They can also run on a schedule with no
-human in the loop, in two tiers. Tier 2 requires a standing authorization
-per `../autonomous-execution-mode/SKILL.md`; Tier 1 requires none.
-
-Neither tier may apply audit findings, start Insights Agent runs or send
-run feedback without the required confirmations.
-
-Every scheduled loop, both tiers: re-read authorization at run start,
-stream status to a configured delivery channel, persist a run log, and
-avoid filing duplicates (do not re-file an issue that is already open
-for the same fingerprint/recommendation ID).
+Both tiers must leave mandatory confirmations pending per
+`../autonomous-execution-mode/SKILL.md`. Log each run.
+Check for duplicate issues by fingerprint or recommendation ID.
 
 Read [Tier 1 — propose through the review workflow (no authorization needed), Tier 2 — execute the review-gate action (standing authorization required)](references/scheduled-loops.md).
 
@@ -457,8 +458,7 @@ Return:
 - Disallowed work.
 - Proposed agent loops.
 - Approval gates.
-- Whether MCP feedback/question tools are allowed, and the approval required
-  before sending any payload.
+- Which MCP feedback or question tools are available and what each would send for approval.
 
 End with:
 

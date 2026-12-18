@@ -70,9 +70,9 @@ Recommend for every production database:
   noise with the same Insights query-search syntax so the report stays
   aligned with the queries operators intend to review.
 - Use anomalies as alert and automation inputs.
-- For audits, handoffs, or offline analysis, download Query Insights
-  query-pattern reports with `pscale branch query-patterns download` for
-  Postgres or Vitess and keep the CSV with the assessment evidence.
+- For audits, use live Insights or existing report metadata. On Postgres
+  and Vitess, `pscale branch query-patterns download` creates a remote
+  report. Leave it pending until the operator confirms that Class B action.
 
 ### Branch metrics
 
@@ -163,16 +163,20 @@ Recommend:
 - Treat raw Postgres log lines as sensitive operational evidence; summarize
   findings in reports.
 - Prefer OIDC trusts for CI or agent workflows that support OIDC, including
-  GitHub Actions, Depot CI, and Buildkite, so they receive short-lived service
+  GitHub Actions, Depot CI, Buildkite, and AWS workloads (STS web identity
+  tokens scoped to an IAM principal ARN), so they receive short-lived service
   tokens when calling the API or `pscale` instead of storing long-lived
   PlanetScale credentials or service token secrets in CI.
 - Use Cursor OIDC trusts for Cursor Cloud Agents instead of storing
   long-lived PlanetScale tokens in Cursor secrets when that path is available.
+- Grant `read_oidc_trusts` for OIDC trust inventory; grant `write_oidc_trusts`
+  only to service tokens approved to manage CI/agent authentication.
 - Grant `read_insights_agent` for inventory and review; grant
   `write_insights_agent` only to agents allowed to start/cancel runs or manage
   schedules.
 - Put database targeting and safety rules in `AGENTS.md`.
-- Agents generate PRs/issues/change plans; humans approve database changes.
+- Agents draft PRs, issues, and change plans. Follow the change gates before
+  publishing or making database changes.
 - Propose Insights Agent runs for slow query fingerprints or schema
   recommendations. Show the target and inputs. Explain that the organization
   will be billed and the run may open a PR.
@@ -187,7 +191,9 @@ Recommend:
   `doesnt_fit`, or `other`) without sending secrets or customer data in notes.
 - For long-lived service tokens used by agents or CI, restrict API use to known
   IPv4 egress addresses/CIDR ranges when that egress is stable. OIDC-minted
-  and OAuth tokens do not support service-token IP restrictions.
+  and OAuth tokens do not support service-token IP restrictions. IP-restricted
+  tokens work with hosted MCP; list the MCP client's addresses, not the MCP
+  server egress IPs.
 - Use service-token last-used IP, location, and network-operator metadata to
   review automation credential usage without exposing token secrets.
 - Document the access revocation path for lost devices, departing members,
@@ -196,6 +202,8 @@ Recommend:
 - Review installed OAuth applications for MCP clients and other third-party
   apps with organization access. In the dashboard, dynamically registered
   apps are hidden by default; include them by clearing `Hide DCR apps`.
+  MCP clients using Client ID Metadata Documents (for example Claude, Claude
+  Code, and Codex) do not dynamically register, so review them as well.
   Revoke stale or over-scoped app access only as an approved change.
 - MCP feedback/question tools submit context to PlanetScale; use them only when
   the operator approves the exact feedback or question to send.
