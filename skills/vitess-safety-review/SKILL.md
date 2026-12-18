@@ -108,9 +108,8 @@ Recommend:
   details first, then use the dashboard retry action or
   `pscale deploy-request retry <database> <number>` to restart migration only
   for failed tables. Tables that are already healthy keep their existing
-  progress. Treat retrying a production deploy request as a production DDL
-  recovery action requiring the same approval or standing authorization as the
-  original deploy.
+  progress. A production retry requires production DDL approval and must
+  be in the explicitly confirmed recovery plan.
 
 ### Keyspace tablet throttler
 
@@ -159,7 +158,8 @@ Recommend a branch topology:
   to 5,000; if the limit blocks safe proposal work, recommend deleting
   stale development branches or explicitly raising the limit.
 
-Do not create branches without approval.
+Get approval before creating any branch. For development branches, follow
+Class B in `../change-gates-and-approval-contract/SKILL.md`.
 
 ### Deletion protection
 
@@ -276,7 +276,11 @@ For Vitess keyspace and sharding safety, review:
 - Whether per-shard sizing is enabled, which shards differ from the keyspace
   default, and the measured CPU, memory, or Metal storage pressure that
   justifies the exception. Enabling per-shard sizing changes VTTablet resource
-  allocation only; it does not change key ranges, VSchema, or routing.
+  allocation only; it does not change key ranges, VSchema, or routing. When
+  Terraform manages the keyspace, check whether `shard_cluster_sizes` on
+  `planetscale_vitess_keyspace` (provider v1.23.0+, a map of shard key ranges
+  to cluster sizes) is the source of truth for those exceptions, and flag
+  dashboard-only per-shard sizes as drift the next apply could undo.
 
 Recommend an agent-safe sharding review only as a proposal. Never reshard,
 create or resize keyspaces (including external keyspaces), change per-shard
@@ -448,8 +452,7 @@ Recommended destinations:
   partial table failures from failures that require a new deploy request.
 - Owner alerts for Insights Agent run failures.
 - Agent intake queue for schema recommendations, anomalies, backup failures,
-  and completed Insights Agent runs, with PR-only or report-only output by
-  default.
+  and completed Insights Agent runs, with local PR drafts or reports by default.
 
 ## Output
 

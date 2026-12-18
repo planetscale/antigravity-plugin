@@ -26,7 +26,7 @@ These skills drive PlanetScale itself: they gather evidence through the PlanetSc
 <!-- BEGIN GENERATED INDEX -->
 | Skill | Path | Description |
 | --- | --- | --- |
-| `autonomous-execution-mode` | [`autonomous-execution-mode/SKILL.md`](../autonomous-execution-mode/SKILL.md) | Execute approved PlanetScale changes end-to-end without per-step approval when the operator has explicitly acknowledged the risk. |
+| `autonomous-execution-mode` | [`autonomous-execution-mode/SKILL.md`](../autonomous-execution-mode/SKILL.md) | Execute an approved PlanetScale plan within a named scope. |
 | `best-practices-matrix` | [`best-practices-matrix/SKILL.md`](../best-practices-matrix/SKILL.md) | A concise feature matrix for deciding which PlanetScale safety, observability, and automation recommendations apply by engine. |
 | `change-gates-and-approval-contract` | [`change-gates-and-approval-contract/SKILL.md`](../change-gates-and-approval-contract/SKILL.md) | Approval classes for PlanetScale database, branch, role, webhook, Traffic Control, backup, network, and credential changes, and for repository changes applying PlanetScale recommendations. |
 | `codebase-sqlcommenter-instrumentation` | [`codebase-sqlcommenter-instrumentation/SKILL.md`](../codebase-sqlcommenter-instrumentation/SKILL.md) | Inspect an application repository connected to PlanetScale and recommend SQLCommenter-compatible query tagging packages and conventions. |

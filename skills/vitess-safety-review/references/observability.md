@@ -78,9 +78,9 @@ Review active and recent anomalies.
 Recommend:
 
 - Subscribe `branch.anomaly` webhooks to the team’s alerting or automation system.
-- Route anomaly payloads to a triage workflow that opens an issue or agent task.
+- Route anomaly payloads to a triage workflow that drafts an issue or agent task.
 - Correlate anomalies with deploy requests, application deploys, and query tags.
-- Do not automatically apply schema or code changes from anomaly events; generate a proposal or PR only.
+- Do not automatically apply schema or code changes from anomaly events; draft a proposal or PR.
 
 ### Schema recommendations
 
@@ -101,7 +101,7 @@ For each recommendation, capture:
 Recommend implementation path:
 
 - Convert the recommendation into an application migration or PlanetScale branch schema change.
-- Open a deploy request.
+- Confirm the proposed deploy request with the operator before opening it.
 - Review generated DDL and shard impact.
 - Benchmark or validate on a branch.
 - Deploy with safe migrations.

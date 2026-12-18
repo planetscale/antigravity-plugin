@@ -42,7 +42,9 @@ Verified interface notes (recheck against the docs when a command fails):
   `pscale oidc-trust providers show <provider> --org <org>` — inspect
   supported OIDC providers and token claims. Inventory existing trusts with
   `pscale oidc-trust list --org <org>` and
-  `pscale oidc-trust show <trust-id> --org <org>`.
+  `pscale oidc-trust show <trust-id> --org <org>`. With a service token,
+  these require `read_oidc_trusts`; do not request `write_oidc_trusts` for
+  inventory.
 - Service tokens: organization-level list/show endpoints return non-secret
   metadata, including CIDR/IP restrictions when configured. Under
   service-token authentication, token-management CLI commands are blocked; use
@@ -112,11 +114,9 @@ Verified interface notes (recheck against the docs when a command fails):
   anomalies, query tags, tag groupings, and Postgres traffic budgets
   affecting a query fingerprint. Service tokens need `read_database`
   permission for these endpoints.
-- The `query-patterns` path and `pscale branch query-patterns list/show`
-  return generated report metadata, not live patterns. To create and download
-  a generated query-pattern report for Postgres or Vitess, use the CLI
-  `query-patterns download` subcommand with `--output <path>` and treat the CSV
-  as a report artifact.
+- Use `pscale branch query-patterns list/show` for existing report metadata
+  and Insights for live patterns. Never run `query-patterns download` during
+  inventory. It creates a remote report (Class B) before saving a CSV.
 - The CLI can inspect Insights tags, samples, and drill-downs without writing:
   `pscale insights tags <database> <branch>`,
   `pscale insights tags show <database> <branch> <name>`,
