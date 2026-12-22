@@ -282,6 +282,7 @@ ANTIGRAVITY_REFERENCES = {
         "postgres": ["Postgres-specific recommendations"],
     },
     "mcp-agent-operating-model": {
+        "authentication": ["MCP authentication", "OAuth application posture"],
         "scheduled-loops": [
             "Tier 1 — propose through the review workflow (no authorization needed)",
             "Tier 2 — execute the review-gate action (standing authorization required)",
