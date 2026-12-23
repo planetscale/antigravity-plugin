@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.6](https://github.com/planetscale/antigravity-plugin/compare/v1.0.5...v1.0.6) (2026-12-23)
+
+
+### Bug Fixes
+
+* **skills:** update vendored skills ([#19](https://github.com/planetscale/antigravity-plugin/issues/19)) ([f0d9332](https://github.com/planetscale/antigravity-plugin/commit/f0d93323ed513c88d107a61a58313ebeaa1fd023))
+
 ## [1.0.5](https://github.com/planetscale/antigravity-plugin/compare/v1.0.4...v1.0.5) (2026-12-18)
 
 
